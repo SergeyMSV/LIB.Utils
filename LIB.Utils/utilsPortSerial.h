@@ -306,7 +306,7 @@ public:
 	std::vector<std::uint8_t> Transaction(std::vector<std::uint8_t> tx, std::size_t rxSize);
 
 protected:
-	void SendBit(bool tx);
+	bool SendBit(bool tx);
 	std::vector<bool> ReceiveBits(std::size_t rxSize);
 
 private:

@@ -112,8 +112,9 @@ std::vector<std::uint8_t> tPortOneWireSync::Transaction(std::vector<std::uint8_t
 	return Rx;
 }
 
-void tPortOneWireSync::SendBit(bool tx)
+bool tPortOneWireSync::SendBit(bool tx)
 {
+	m_Port.ResetReceived();
 	const std::vector<std::uint8_t> DataSend(1, tx ? 0xFF : 0x00);
 	m_Port.Send(DataSend);
 	std::vector<std::uint8_t> Rx = GetReceived(DataSend.size());
@@ -122,10 +123,14 @@ void tPortOneWireSync::SendBit(bool tx)
 		<< "SendBit     TX: " << utils::test::ToStringHEX(DataSend, true) << '\n'
 		<< " <>         RX: " << utils::test::ToStringHEX(Rx, true) << '\n';
 #endif // LIB_UTILS_TEST_LOG
+	if (Rx.size() != DataSend.size())
+		return false;
+	return tx || Rx[0] == 0x00; // For bit 1 only the echo presence is checked (a device may pull DQ low in the slot).
 }
 
 std::vector<bool> tPortOneWireSync::ReceiveBits(std::size_t rxSize)
 {
+	m_Port.ResetReceived();
 	std::vector<std::uint8_t> DataSend(rxSize, 0xFF);
 	m_Port.Send(DataSend);
 	std::vector<std::uint8_t> Rx = GetReceived(DataSend.size());
@@ -144,6 +149,7 @@ std::vector<bool> tPortOneWireSync::ReceiveBits(std::size_t rxSize)
 
 std::vector<std::uint8_t> tPortOneWireSync::OW_Transaction(const std::vector<std::uint8_t>& tx)
 {
+	m_Port.ResetReceived();
 	const std::vector<std::uint8_t> DataSend = ByteToBit(tx);
 	m_Port.Send(DataSend);
 	return BitToByte(GetReceived(DataSend.size()));
