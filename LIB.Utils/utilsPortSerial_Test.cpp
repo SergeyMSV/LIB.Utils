@@ -19,6 +19,11 @@ public:
 	{
 	}
 
+	~tBoard() override
+	{
+		Close();
+	}
+
 	std::vector<std::uint8_t> GetReceived()
 	{
 		std::lock_guard<std::mutex> Lock(m_DataReceivedMtx);
@@ -29,7 +34,7 @@ public:
 	}
 
 protected:
-	void OnReceived(std::vector<std::uint8_t>& data) override
+	void OnReceived(const std::vector<std::uint8_t>& data) override
 	{
 		std::lock_guard<std::mutex> Lock(m_DataReceivedMtx);
 		m_DataReceived.insert(m_DataReceived.end(), data.begin(), data.end());
@@ -63,7 +68,7 @@ void UnitTest_PortSerial()
 		const bool Ready = Port.IsReady();
 		test::WARNING("SerialPort: check if the port " + PortID + " has been opened with another application", !Ready);
 
-		std::thread Thread_ioc([&ioc]() { ioc.run(); });
+		std::thread iocThread([&ioc]() { ioc.run(); });
 
 		Port.Send(Data);
 		std::this_thread::sleep_for(1s);
@@ -74,8 +79,7 @@ void UnitTest_PortSerial()
 		test::WARNING("SerialPort: check if loopback jumpers are connected to " + PortID, !Result);
 
 		ioc.stop();
-
-		Thread_ioc.join();
+		iocThread.join();
 	}
 
 	using namespace utils::chrono;
@@ -94,7 +98,7 @@ void UnitTest_PortSerial()
 		const std::string PortID = "/dev/ttyS4";
 #endif // _WIN32
 		tBoardOneWire Port(ioc, PortID, tBoardOneWire::tSpeed::Norm);// tBoardOneWire::tSpeed::Fast);
-		std::thread Thread_ioc([&ioc]() { ioc.run(); });
+		std::thread iocThread([&ioc]() { ioc.run(); });
 
 		const bool Ready = Port.IsReady();
 		test::WARNING("SerialPort: check if the port " + PortID + " has been opened with another application", !Ready);
@@ -143,8 +147,7 @@ void UnitTest_PortSerial()
 		}
 
 		ioc.stop();
-
-		Thread_ioc.join();
+		iocThread.join();
 	}
 
 	std::cout << std::endl;
