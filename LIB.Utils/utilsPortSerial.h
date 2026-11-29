@@ -283,7 +283,6 @@ public:
 	{
 		Success,
 		NoRsp,
-		PortDamaged,
 		ShortCircuit,
 		Presence,
 	};

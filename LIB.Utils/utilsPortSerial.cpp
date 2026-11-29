@@ -81,18 +81,16 @@ tPortOneWireSync::tStatus tPortOneWireSync::Reset()
 	m_Port.ResetReceived();
 	tGuardBR BR(&m_Port, 9600);
 
-	m_Port.Send({ 0x0F }); // Pull DQ line low, then up. UART transmits LSB first.
+	m_Port.Send({ 0xF0 }); // Reset pulse: DQ low for 4 bits (LSB first), then released.
 
-	constexpr std::size_t RspSize = 2;
+	constexpr std::size_t RspSize = 1;
 	std::vector<std::uint8_t> Data = GetReceived(RspSize);
 	if (Data.size() != RspSize)
 		return tStatus::NoRsp;
-	if (Data[0] != 0x0F)
-		return tStatus::PortDamaged;
-	if (Data[1] == 0x00)
+	if (Data[0] == 0x00)
 		return tStatus::ShortCircuit;
-	if (Data[1] == 0xF0)
-		return tStatus::Presence;
+	if (Data[0] == 0xF0)
+		return tStatus::Presence; // Echo unchanged - no presence pulse.
 	return tStatus::Success;
 }
 
