@@ -106,7 +106,7 @@ tPacket::tPacket(tPacketFieldControlFrameType frameType, bool command, std::uint
 
 	m_Control.Value = 0;
 
-	m_Control.FrameType = frameType;
+	m_Control.SetFrameType(frameType);
 
 	m_Control.Field.PF = 1; // For each DLCI, only one frame with P = 1 may ever be expected. (wm01_mux_guide_v13.pdf p.27)
 }
@@ -121,7 +121,7 @@ tPacket::tPacket(tPacketFieldControlFrameType frameType, bool command, std::uint
 
 	m_Control.Value = 0;
 
-	m_Control.FrameType = frameType;
+	m_Control.SetFrameType(frameType);
 
 	m_Control.Field.PF = 1; // For each DLCI, only one frame with P = 1 may ever be expected. (wm01_mux_guide_v13.pdf p.27)
 

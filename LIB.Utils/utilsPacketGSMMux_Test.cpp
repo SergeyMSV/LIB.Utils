@@ -17,7 +17,7 @@ void UnitTest_PacketGSMMux()
 
 	//Test ToVector - TryParse
 	{
-		tPacket Packet(tPacketFieldControlFrameType_SABM, true, 4);
+		tPacket Packet(tPacketFieldControlFrameType::SABM, true, 4);
 
 		std::vector<std::uint8_t> PacketVector = Packet.ToVector();
 
@@ -83,7 +83,7 @@ void UnitTest_PacketGSMMux()
 
 		std::vector<std::uint8_t> DataVector(Data, Data + sizeof(Data));
 
-		tPacket Packet(tPacketFieldControlFrameType_UIH, true, 4, DataVector);
+		tPacket Packet(tPacketFieldControlFrameType::UIH, true, 4, DataVector);
 
 		std::vector<std::uint8_t> PacketVector = Packet.ToVector();
 
@@ -97,7 +97,7 @@ void UnitTest_PacketGSMMux()
 	//Test Find: skip invalid ETX
 	{
 		// Create a valid packet
-		tPacket ValidPacket(tPacketFieldControlFrameType_SABM, true, 4);
+		tPacket ValidPacket(tPacketFieldControlFrameType::SABM, true, 4);
 		std::vector<std::uint8_t> ValidPacketVector = ValidPacket.ToVector();
 
 		// Create invalid packet by changing ETX to 0xFF
@@ -120,7 +120,7 @@ void UnitTest_PacketGSMMux()
 
 	//Test Find: skip invalid FCS
 	{
-		tPacket ValidPacket(tPacketFieldControlFrameType_SABM, true, 4);
+		tPacket ValidPacket(tPacketFieldControlFrameType::SABM, true, 4);
 		std::vector<std::uint8_t> ValidPacketVector = ValidPacket.ToVector();
 
 		// Create invalid packet by changing FCS (byte at index 4)
@@ -145,7 +145,7 @@ void UnitTest_PacketGSMMux()
 
 		std::vector<std::uint8_t> DataVector(Data, Data + sizeof(Data));
 
-		tPacket Packet(tPacketFieldControlFrameType_UIH, true, 4, DataVector);
+		tPacket Packet(tPacketFieldControlFrameType::UIH, true, 4, DataVector);
 
 		std::vector<std::uint8_t> PacketVector = Packet.ToVector();
 
@@ -155,7 +155,7 @@ void UnitTest_PacketGSMMux()
 		if (Result)
 		{
 			Result &= (Packet_Decoded.GetAddress().Field.DLCI == 4);
-			Result &= (Packet_Decoded.GetControl().GetFrameType() == tPacketFieldControlFrameType_UIH);
+			Result &= (Packet_Decoded.GetControl().GetFrameType() == tPacketFieldControlFrameType::UIH);
 			Result &= (Packet_Decoded.GetPayload().size() == 3);
 		}
 
@@ -168,7 +168,7 @@ void UnitTest_PacketGSMMux()
 
 		std::vector<std::uint8_t> DataVector(Data, Data + sizeof(Data));
 
-		tPacket Packet(tPacketFieldControlFrameType_UIH, true, 2, DataVector);
+		tPacket Packet(tPacketFieldControlFrameType::UIH, true, 2, DataVector);
 
 		std::vector<std::uint8_t> PacketVector = Packet.ToVector();
 

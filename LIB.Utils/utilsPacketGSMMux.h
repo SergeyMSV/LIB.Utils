@@ -1,6 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // utilsPacketGSMMux
-// 2012-03-28 - 2019-05-11 - 2026-11-02
+// 2012-03-28 - 2019-05-11 - 2026-12-12
 // C++20
 // 
 // Supported modules: Cinterion BGS2R1, BGS2R2, EHS5R2
@@ -42,6 +42,15 @@ union tPacketFieldAddress
 	std::uint8_t Value;
 };
 
+enum class tPacketFieldControlFrameType : std::uint8_t
+{
+	SABM = 0x2F,	// Set Asynchronous Balanced Mode
+	UA = 0x63,		// Unnumbered Acknowledgement
+	DM = 0x0F,		// Disconnected Mode
+	DISC = 0x43,	// Disconnect
+	UIH = 0xEF,		// Unnumbered Information with Header check
+};
+
 union tPacketFieldControl // FrameType
 {
 	struct
@@ -52,19 +61,15 @@ union tPacketFieldControl // FrameType
 	}Field;
 	std::uint8_t Value;
 
-	std::uint8_t GetFrameType() const
+	tPacketFieldControlFrameType GetFrameType() const
 	{
-		return static_cast<std::uint8_t>((Value & 0x0F) | ((Value >> 5) << 4));
+		return static_cast<tPacketFieldControlFrameType>(Value & 0xEF);
 	}
-};
 
-enum tPacketFieldControlFrameType
-{
-	tPacketFieldControlFrameType_SABM = 0x2F,		// Set Asynchronous Balanced Mode
-	tPacketFieldControlFrameType_UA = 0x63,			// Unnumbered Acknowledgement
-	tPacketFieldControlFrameType_DM = 0x0F,			// Disconnected Mode
-	tPacketFieldControlFrameType_DISC = 0x43,		// Disconnect
-	tPacketFieldControlFrameType_UIH = 0xEF,		// Unnumbered Information with Header check
+	void SetFrameType(tPacketFieldControlFrameType frameType)
+	{
+		Value |= static_cast<std::uint8_t>(frameType);
+	}
 };
 
 union tPacketFieldLength // Also length type - Length can be either 7 or 15 bit
@@ -112,7 +117,7 @@ union tMuxControlChannel
 	std::uint8_t Value;
 };
 
-enum tMuxControlChannelType
+enum tMuxControlChannelType // [TBD] -> enum class
 {
 	tMuxControlChannelType_CLD = 0x30,
 	tMuxControlChannelType_TST = 0x08,
