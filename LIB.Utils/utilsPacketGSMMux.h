@@ -50,17 +50,21 @@ union tPacketFieldControl // FrameType
 		std::uint8_t PF   : 1; // Poll/Final bit (For each DLCI, only one frame with P = 1 may ever be expected)
 		std::uint8_t      : 3;
 	}Field;
-	std::uint8_t FrameType;
 	std::uint8_t Value;
+
+	std::uint8_t GetFrameType() const
+	{
+		return static_cast<std::uint8_t>((Value & 0x0F) | ((Value >> 5) << 4));
+	}
 };
 
 enum tPacketFieldControlFrameType
 {
-	tPacketFieldControlFrameType_SABM = 0x2F,
-	tPacketFieldControlFrameType_UA = 0x63,
-	tPacketFieldControlFrameType_DM = 0x0F,
-	tPacketFieldControlFrameType_DISC = 0x43,
-	tPacketFieldControlFrameType_UIH = 0xEF,
+	tPacketFieldControlFrameType_SABM = 0x2F,		// Set Asynchronous Balanced Mode
+	tPacketFieldControlFrameType_UA = 0x63,			// Unnumbered Acknowledgement
+	tPacketFieldControlFrameType_DM = 0x0F,			// Disconnected Mode
+	tPacketFieldControlFrameType_DISC = 0x43,		// Disconnect
+	tPacketFieldControlFrameType_UIH = 0xEF,		// Unnumbered Information with Header check
 };
 
 union tPacketFieldLength // Also length type - Length can be either 7 or 15 bit

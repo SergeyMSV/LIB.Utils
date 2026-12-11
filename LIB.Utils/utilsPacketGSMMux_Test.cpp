@@ -155,7 +155,7 @@ void UnitTest_PacketGSMMux()
 		if (Result)
 		{
 			Result &= (Packet_Decoded.GetAddress().Field.DLCI == 4);
-			Result &= (Packet_Decoded.GetControl().FrameType == tPacketFieldControlFrameType_UIH);
+			Result &= (Packet_Decoded.GetControl().GetFrameType() == tPacketFieldControlFrameType_UIH);
 			Result &= (Packet_Decoded.GetPayload().size() == 3);
 		}
 

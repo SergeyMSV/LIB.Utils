@@ -133,7 +133,7 @@ bool tPacket::TryParse(const std::vector<std::uint8_t>& packetRaw, tPacket& pack
 	if (packetRaw.size() < kContainerSize)
 		return false;
 
-	tPacket Pack; // (payload);
+	tPacket Pack;
 
 	int Index = 1;
 
@@ -147,11 +147,10 @@ bool tPacket::TryParse(const std::vector<std::uint8_t>& packetRaw, tPacket& pack
 	if (packetRaw.size() < kContainerSize + PayloadSize)
 		return false;
 
-	////In case of Cinterion BGS2 it should be 1
+	//In case of Cinterion BGS2 it shall be equal to 1
 	//if (Length.Field.EA == 0)//E/A = 0: two octets for the Length Indicator
 	//{
 	//	Length.Value = packetRaw[Index++];
-
 	//	PayloadSize += (Length.Field.Length << 8);
 	//}
 
@@ -199,43 +198,6 @@ std::vector<std::uint8_t> tPacket::ToVector()
 
 	return Packet;
 }
-
-/*std::vector<char> MakePacket(std::vector<char>& payload)
-{
-	std::vector<char> Packet;
-
-	Packet.push_back('A');
-	Packet.push_back('T');
-
-	Packet.insert(Packet.end(), payload.begin(), payload.end());
-
-	Packet.push_back(0x0D);//<CR>
-	Packet.push_back(0x0A);//<LF>
-
-	return Packet;
-}
-///////////////////////////////////////////////////////////////////////////////////////////////////
-bool CompareMessage(std::vector<char> payload, char* constMsg)
-{
-	unsigned int Size = strlen(constMsg);
-
-	if (payload.size() >= Size)
-	{
-		for (unsigned int i = 0; i < Size; ++i)
-		{
-			if (constMsg[i] != payload[i])
-			{
-				return false;
-			}
-		}
-	}
-	else
-	{
-		return false;
-	}
-
-	return true;
-}*/
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 }
 }
