@@ -1,5 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////
-// utilsPacketGSM_MUX.h
+// utilsPacketGSMMux
 // 2012-03-28 - 2019-05-11 - 2026-11-02
 // C++20
 // 
@@ -9,44 +9,49 @@
 
 #include <libConfig.h>
 
-#include <utilsCRC.h>
-
 #include <vector>
+
+#include <cstdint>
 
 namespace utils
 {
 namespace packet
 {
-namespace gsm_cinterion_bgs2r1_mux
+namespace gsm
+{
+namespace cinterion // BGS2R1
+{
+namespace mux
 {
 
-const int ContainerSize = 6;
-const int ContainerFrameSizeMax = 98;
+constexpr int kContainerSize = 6; // STX + Address + Control + Length + FCS + ETX
+// The maximum frame size N1 (defined in GSM 07.10) is fixed to 98 bytes and cannot be changed if the product supports Cinterion Multiplexer Protocol versions 1 - 3.
+// With Cinterion Multiplexer Protocol version 4, the frame size is adjustable as described in Section 5.5.2.
+// The maximum frame size is the same for sending and receiving.
+// For general explanations regarding frames see also Chapter 4 in this manual and GSM 07.10.
+constexpr int kContainerFrameSizeMax = 98;
 
 union tPacketFieldAddress
 {
 	struct
 	{
-		unsigned char EA   : 1;//Extension bit, Always = 1
-		unsigned char CR   : 1;//Command/Response
-		unsigned char DLCI : 6;//Data Link Connector Identifier
+		std::uint8_t EA   : 1; // Extension bit, Always = 1
+		std::uint8_t CR   : 1; // Command/Response
+		std::uint8_t DLCI : 6; // Data Link Connector Identifier
 	}Field;
-
-	unsigned char Value;
+	std::uint8_t Value;
 };
 
-union tPacketFieldControl//FrameType
+union tPacketFieldControl // FrameType
 {
 	struct
 	{
-		unsigned char      : 4;
-		unsigned char PF   : 1;//Poll/Final bit (For each DLCI, only one frame with P = 1 may ever be expected)
-		unsigned char      : 3;
+		std::uint8_t      : 4;
+		std::uint8_t PF   : 1; // Poll/Final bit (For each DLCI, only one frame with P = 1 may ever be expected)
+		std::uint8_t      : 3;
 	}Field;
-
-	unsigned char FrameType;
-
-	unsigned char Value;
+	std::uint8_t FrameType;
+	std::uint8_t Value;
 };
 
 enum tPacketFieldControlFrameType
@@ -56,54 +61,51 @@ enum tPacketFieldControlFrameType
 	tPacketFieldControlFrameType_DM = 0x0F,
 	tPacketFieldControlFrameType_DISC = 0x43,
 	tPacketFieldControlFrameType_UIH = 0xEF,
-	//tPacketFieldControlFrameType_UI = 0xEF,
 };
 
-union tPacketFieldLength//Also length type - Length can be either 7 or 15 bit
+union tPacketFieldLength // Also length type - Length can be either 7 or 15 bit
 {
 	struct
 	{
-		unsigned char EA     : 1;//Always = ? (2nd octet (not supported by Cinterion wireless modules))
-		unsigned char Length : 7;//Lenghth or part of length...
+		std::uint8_t EA     : 1; // Always = ? (2nd octet (not supported by Cinterion wireless modules))
+		std::uint8_t Length : 7; // Length or part of length...
 	}Field;
-
-	unsigned char Value;
+	std::uint8_t Value;
 };
 
-std::vector<char> FindPacket(std::vector<char>& receivedData);
+std::vector<std::uint8_t> FindPacket(std::vector<std::uint8_t>& receivedData);
 
 class tPacket
 {
 	tPacketFieldAddress m_Address;
 	tPacketFieldControl m_Control;
-	std::vector<char> m_Payload;
+	std::vector<std::uint8_t> m_Payload;
 
 public:
 	tPacket();
-	tPacket(tPacketFieldControlFrameType frameType, bool command, unsigned char dlci);
-	tPacket(tPacketFieldControlFrameType frameType, bool command, unsigned char dlci, std::vector<char>& payload);
+	tPacket(tPacketFieldControlFrameType frameType, bool command, std::uint8_t dlci);
+	tPacket(tPacketFieldControlFrameType frameType, bool command, std::uint8_t dlci, std::vector<std::uint8_t>& payload);
 
-	static bool TryParse(const std::vector<char>& packetRaw, tPacket& packet);
+	static bool TryParse(const std::vector<std::uint8_t>& packetRaw, tPacket& packet);
 
 	tPacketFieldAddress GetAddress() const { return m_Address; }
 	tPacketFieldControl GetControl() const { return m_Control; }
-	std::vector<char> GetPayload() const { return m_Payload; }
+	std::vector<std::uint8_t> GetPayload() const { return m_Payload; }
 
-	std::vector<char> ToVector();
+	std::vector<std::uint8_t> ToVector();
 };
 
-//The commands are sent as information in the multiplexer control channel frame.
+// The commands are sent as information in the multiplexer control channel frame.
 
 union tMuxControlChannel
 {
 	struct
 	{
-		unsigned char EA   : 1;//Always = 1
-		unsigned char CR   : 1;//Command/Response
-		unsigned char Type : 6;
+		std::uint8_t EA   : 1; // Always = 1
+		std::uint8_t CR   : 1; // Command/Response
+		std::uint8_t Type : 6;
 	}Field;
-
-	unsigned char Value;
+	std::uint8_t Value;
 };
 
 enum tMuxControlChannelType
@@ -129,19 +131,18 @@ union tV24ControlSignals
 
 	struct
 	{
-		unsigned char EA   : 1;//Always = 1
-		unsigned char FC   : 1;//The bit is set to 1(one) when the device is unable to accept frames.
-		unsigned char RTC  : 1;//The bit is set to 1 when the device is ready to communicate.
-		unsigned char RTR  : 1;//The bit is set to 1 when the device is ready to receive data.
-		unsigned char      : 2;
-		unsigned char RING : 1;
-		unsigned char DCD  : 1;
+		std::uint8_t EA   : 1; // Always = 1
+		std::uint8_t FC   : 1; // The bit is set to 1(one) when the device is unable to accept frames.
+		std::uint8_t RTC  : 1; // The bit is set to 1 when the device is ready to communicate.
+		std::uint8_t RTR  : 1; // The bit is set to 1 when the device is ready to receive data.
+		std::uint8_t      : 2;
+		std::uint8_t RING : 1;
+		std::uint8_t DCD  : 1;
 	}Field;
-
-	unsigned char Value;
+	std::uint8_t Value;
 };
 
-union tMuxMSC//Modem Status Command
+union tMuxMSC // Modem Status Command
 {
 	struct tField
 	{
@@ -150,8 +151,7 @@ union tMuxMSC//Modem Status Command
 		tPacketFieldAddress DLCI;
 		tV24ControlSignals V24Signals;
 	}Field;
-
-	unsigned char Value[4];
+	std::uint8_t Value[4];
 
 	tMuxMSC()
 	{
@@ -171,7 +171,7 @@ union tMuxMSC//Modem Status Command
 	}
 };
 
-union tMuxMSC_Break//Modem Status Command
+union tMuxMSC_Break // Modem Status Command
 {
 	struct tField
 	{
@@ -179,7 +179,7 @@ union tMuxMSC_Break//Modem Status Command
 		tPacketFieldLength Length;
 		tPacketFieldAddress DLCI;
 		tV24ControlSignals V24Signals;
-		unsigned char Break;
+		std::uint8_t Break;
 
 		//tField()
 		//{
@@ -196,8 +196,7 @@ union tMuxMSC_Break//Modem Status Command
 		//}
 
 	}Field;
-
-	unsigned char Value[5];
+	std::uint8_t Value[5];
 
 	tMuxMSC_Break()
 	{
@@ -219,6 +218,8 @@ union tMuxMSC_Break//Modem Status Command
 	}
 };
 
+}
+}
 }
 }
 }

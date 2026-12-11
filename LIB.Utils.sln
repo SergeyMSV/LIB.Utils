@@ -83,7 +83,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Windows", "UnitTest_Windows
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Rand", "UnitTest_Rand\UnitTest_Rand.vcxproj", "{EBDE2DBC-7B44-4F4A-B597-838EE25D30EE}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PacketGSM_MUX", "UnitTest_PacketGSM_MUX\UnitTest_PacketGSM_MUX.vcxproj", "{7DC6F463-4560-4941-807F-1FAFB231D8E2}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PacketGSM_MUX", "UnitTest_PacketGSMMux\UnitTest_PacketGSMMux.vcxproj", "{7DC6F463-4560-4941-807F-1FAFB231D8E2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

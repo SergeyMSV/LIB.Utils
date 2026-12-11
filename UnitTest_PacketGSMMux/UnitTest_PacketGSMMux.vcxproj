@@ -22,9 +22,8 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{7DC6F463-4560-4941-807F-1FAFB231D8E2}</ProjectGuid>
-    <RootNamespace>UnitTestMQTT</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>PacketGSM_MUX</ProjectName>
+    <ProjectName>PacketGSMMux</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -136,13 +135,13 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\LIB.Utils\utilsPacketGSM_MUX.cpp" />
-    <ClCompile Include="..\LIB.Utils\utilsPacketGSM_MUX_Test.cpp" />
+    <ClCompile Include="..\LIB.Utils\utilsPacketGSMMux.cpp" />
+    <ClCompile Include="..\LIB.Utils\utilsPacketGSMMux_Test.cpp" />
     <ClCompile Include="..\LIB.Utils\utilsTest.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\LIB.Utils\utilsPacketGSM_MUX.h" />
+    <ClInclude Include="..\LIB.Utils\utilsPacketGSMMux.h" />
     <ClInclude Include="..\LIB.Utils\utilsTest.h" />
     <ClInclude Include="libConfig.h" />
   </ItemGroup>
@@ -150,7 +149,7 @@
     <None Include=".vscode\c_cpp_properties.json" />
     <None Include=".vscode\launch.json" />
     <None Include=".vscode\tasks.json" />
-    <None Include="UnitTest_PacketMQTTv3_1_1.code-workspace" />
+    <None Include="UnitTest_PacketGSMMux.code-workspace" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

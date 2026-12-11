@@ -2,12 +2,12 @@
 
 namespace utils
 {
-	void UnitTest_PacketMQTTv3_1_1();
+	void UnitTest_PacketGSMMux();
 }
 
 int main()
 {
-	utils::UnitTest_PacketMQTTv3_1_1();
+	utils::UnitTest_PacketGSMMux();
 
 	utils::test::RESULT_Total();
 

@@ -5,10 +5,10 @@
     <ClCompile Include="..\LIB.Utils\utilsTest.cpp">
       <Filter>Lib.Utils</Filter>
     </ClCompile>
-    <ClCompile Include="..\LIB.Utils\utilsPacketGSM_MUX.cpp">
+    <ClCompile Include="..\LIB.Utils\utilsPacketGSMMux.cpp">
       <Filter>Lib.Utils</Filter>
     </ClCompile>
-    <ClCompile Include="..\LIB.Utils\utilsPacketGSM_MUX_Test.cpp">
+    <ClCompile Include="..\LIB.Utils\utilsPacketGSMMux_Test.cpp">
       <Filter>Lib.Utils</Filter>
     </ClCompile>
   </ItemGroup>
@@ -25,7 +25,7 @@
       <Filter>Lib.Utils</Filter>
     </ClInclude>
     <ClInclude Include="libConfig.h" />
-    <ClInclude Include="..\LIB.Utils\utilsPacketGSM_MUX.h">
+    <ClInclude Include="..\LIB.Utils\utilsPacketGSMMux.h">
       <Filter>Lib.Utils</Filter>
     </ClInclude>
   </ItemGroup>
@@ -39,6 +39,6 @@
     <None Include=".vscode\tasks.json">
       <Filter>.vscode</Filter>
     </None>
-    <None Include="UnitTest_PacketMQTTv3_1_1.code-workspace" />
+    <None Include="UnitTest_PacketGSMMux.code-workspace" />
   </ItemGroup>
 </Project>
