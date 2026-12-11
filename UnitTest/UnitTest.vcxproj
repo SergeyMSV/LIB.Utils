@@ -162,6 +162,8 @@
     <ClCompile Include="..\LIB.Utils\utilsMIFARE_Test.cpp" />
     <ClCompile Include="..\LIB.Utils\utilsPacketCameraVC0706.cpp" />
     <ClCompile Include="..\LIB.Utils\utilsPacketCameraVC0706_Test.cpp" />
+    <ClCompile Include="..\LIB.Utils\utilsPacketGSMMux.cpp" />
+    <ClCompile Include="..\LIB.Utils\utilsPacketGSMMux_Test.cpp" />
     <ClCompile Include="..\LIB.Utils\utilsPacketJSON_Test.cpp" />
     <ClCompile Include="..\LIB.Utils\utilsPacketMQTTv3_1_1.cpp" />
     <ClCompile Include="..\LIB.Utils\utilsPacketMQTTv3_1_1_Test.cpp" />
@@ -205,6 +207,7 @@
     <ClInclude Include="..\LIB.Utils\utilsMIFARE.h" />
     <ClInclude Include="..\Lib.Utils\utilsPacket.h" />
     <ClInclude Include="..\LIB.Utils\utilsPacketCameraVC0706.h" />
+    <ClInclude Include="..\LIB.Utils\utilsPacketGSMMux.h" />
     <ClInclude Include="..\LIB.Utils\utilsPacketJSON.h" />
     <ClInclude Include="..\LIB.Utils\utilsPacketMQTTv3_1_1.h" />
     <ClInclude Include="..\Lib.Utils\utilsPacketNMEA.h" />

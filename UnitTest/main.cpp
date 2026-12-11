@@ -15,6 +15,7 @@ namespace utils
 	void UnitTest_MIFARE();
 	//void UnitTest_PacketBNTBX2();
 	void UnitTest_PacketCameraVC0706();
+	void UnitTest_PacketGSMMux();
 	void UnitTest_PacketJSON();
 	void UnitTest_PacketMQTTv3_1_1();
 	void UnitTest_PacketNMEA();
@@ -49,6 +50,7 @@ int main()
 	UnitTest_MIFARE();
 	//UnitTest_PacketBNTBX2();
 	UnitTest_PacketCameraVC0706();
+	UnitTest_PacketGSMMux();
 	UnitTest_PacketJSON();
 	UnitTest_PacketMQTTv3_1_1();
 	UnitTest_PacketNMEA();

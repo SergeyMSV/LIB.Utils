@@ -3,20 +3,20 @@
   "tasks": [
     {
       "type": "shell",
-      "label": "C/C++: cpp build active file ARM",
-      "command": "/usr/bin/arm-linux-gnueabihf-g++-10",
+      "label": "Build_for_ARM",
+      "command": "/usr/bin/arm-linux-gnueabihf-g++",
       "args": [
-        "-std=c++20",
-        "-g",
+        "-std=c++26",
+        "-static",
         "-Wall",
         "-I${workspaceFolder}",
         "-I${workspaceFolder}/../LIB.Utils",
         "${workspaceFolder}/main.cpp",
-        "${workspaceFolder}/../LIB.Utils/utilsPacketMQTTv3_1_1.cpp",
-        "${workspaceFolder}/../LIB.Utils/utilsPacketMQTTv3_1_1_Test.cpp",
+        "${workspaceFolder}/../LIB.Utils/utilsPacketGSMMux.cpp",
+        "${workspaceFolder}/../LIB.Utils/utilsPacketGSMMux_Test.cpp",
         "${workspaceFolder}/../LIB.Utils/utilsTest.cpp",
         "-o",
-        "${workspaceFolder}/unit_test_packet_mqtt"
+        "${workspaceFolder}/unit_test_packet_gsm_mux"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
@@ -30,22 +30,22 @@
       }
     },
     {
-      "type": "cppbuild",
-      "label": "C/C++: g++ build active file",
-      "command": "/usr/bin/g++-11",
+      "type": "shell",
+      "label": "Build_for_PC",
+      "command": "/usr/bin/g++",
       "args": [
         "-fdiagnostics-color=always",
-        "-std=c++20",
+        "-std=c++26",
         "-g",
         "-Wall",
         "-I${workspaceFolder}",
         "-I${workspaceFolder}/../LIB.Utils",
         "${workspaceFolder}/main.cpp",
-        "${workspaceFolder}/../LIB.Utils/utilsPacketMQTTv3_1_1.cpp",
-        "${workspaceFolder}/../LIB.Utils/utilsPacketMQTTv3_1_1_Test.cpp",
+        "${workspaceFolder}/../LIB.Utils/utilsPacketGSMMux.cpp",
+        "${workspaceFolder}/../LIB.Utils/utilsPacketGSMMux_Test.cpp",
         "${workspaceFolder}/../LIB.Utils/utilsTest.cpp",
         "-o",
-        "${workspaceFolder}/unit_test_packet_mqtt_dbg"
+        "${workspaceFolder}/unit_test_packet_gsm_mux_dbg"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
