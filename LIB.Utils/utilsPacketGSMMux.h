@@ -115,14 +115,14 @@ union tMuxControlChannel
 		std::uint8_t CR   : 1; // Command/Response
 		std::uint8_t Type : 6;
 	}Field;
-	std::uint8_t Value;
+	std::uint8_t Value;	
 };
 
-enum tMuxControlChannelType // [TBD] -> enum class
+enum class tMuxControlChannelType : std::uint8_t
 {
-	tMuxControlChannelType_CLD = 0x30,
-	tMuxControlChannelType_TST = 0x08,
-	tMuxControlChannelType_MSC = 0x38,
+	CLD = 0x30,
+	TST = 0x08,
+	MSC = 0x38,
 };
 
 union tV24ControlSignals
@@ -168,7 +168,7 @@ union tMuxMSC // Modem Status Command
 		Field.Command.Value = 0;
 		Field.Command.Field.EA = 1;
 		Field.Command.Field.CR = 1;
-		Field.Command.Field.Type = tMuxControlChannelType_MSC;
+		Field.Command.Field.Type = static_cast<std::uint8_t>(tMuxControlChannelType::MSC);
 
 		Field.Length.Field.EA = 1;
 		Field.Length.Field.Length = 3;
@@ -213,7 +213,7 @@ union tMuxMSC_Break // Modem Status Command
 		Field.Command.Value = 0;
 		Field.Command.Field.EA = 1;
 		Field.Command.Field.CR = 1;
-		Field.Command.Field.Type = tMuxControlChannelType_MSC;
+		Field.Command.Field.Type = static_cast<std::uint8_t>(tMuxControlChannelType::MSC);
 
 		Field.Length.Field.EA = 1;
 		Field.Length.Field.Length = 3;
