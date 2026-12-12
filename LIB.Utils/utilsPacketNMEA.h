@@ -305,10 +305,10 @@ struct tPayloadString
 	iterator end() const { return Value.end(); }
 };
 ///////////////////////////////////////////////////////////////////////////////////////////////////
-using tPacketNMEA_Common_CRC = utils::packet::tPacket<tFormatNMEA, utils::packet::nmea::tPayloadCommon>;
-using tPacketNMEA_Common_NoCRC = utils::packet::tPacket<tFormatNMEANoCRC, utils::packet::nmea::tPayloadCommon>;
-using tPacketNMEA_String_CRC = utils::packet::tPacket<tFormatNMEA, utils::packet::nmea::tPayloadString>;
-using tPacketNMEA_String_NoCRC = utils::packet::tPacket<tFormatNMEANoCRC, utils::packet::nmea::tPayloadString>;
+using tPacketNMEA_Common_CRC = utils::packet::tPacket<tFormatNMEA, tPayloadCommon>;
+using tPacketNMEA_Common_NoCRC = utils::packet::tPacket<tFormatNMEANoCRC, tPayloadCommon>;
+using tPacketNMEA_String_CRC = utils::packet::tPacket<tFormatNMEA, tPayloadString>;
+using tPacketNMEA_String_NoCRC = utils::packet::tPacket<tFormatNMEANoCRC, tPayloadString>;
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 }
 }

@@ -18,7 +18,7 @@ namespace utils
 {
 
 template<class TPacket, class TContent>
-TContent UnitTest_PacketNMEA(const std::string& name, const std::string& msg)
+static TContent UnitTest_PacketNMEA(const std::string& name, const std::string& msg)
 {
 	std::vector<std::uint8_t> DataVector(msg.begin(), msg.end());
 
@@ -56,19 +56,19 @@ TContent UnitTest_PacketNMEA(const std::string& name, const std::string& msg)
 }
 
 template<class TContent>
-TContent UnitTest_PacketNMEA_CRC(const std::string& name, const std::string& msg)
+static TContent UnitTest_PacketNMEA_CRC(const std::string& name, const std::string& msg)
 {
 	return UnitTest_PacketNMEA<packet::nmea::tPacketNMEA_Common_CRC, TContent>(name, msg);
 }
 
 template<class TContent>
-void UnitTest_PacketNMEA_NoCRC(const std::string& name, const std::string& msg)
+static void UnitTest_PacketNMEA_NoCRC(const std::string& name, const std::string& msg)
 {
 	UnitTest_PacketNMEA<packet::nmea::tPacketNMEA_Common_NoCRC, TContent>(name, msg);
 }
 
 template<class TPacket, class TContent>
-void UnitTest_PacketNMEA_ERR(const std::string& name, const std::string& msg)
+static void UnitTest_PacketNMEA_ERR(const std::string& name, const std::string& msg)
 {
 	std::vector<std::uint8_t> DataVector(msg.begin(), msg.end());
 
@@ -93,13 +93,13 @@ void UnitTest_PacketNMEA_ERR(const std::string& name, const std::string& msg)
 }
 
 template<class TContent>
-void UnitTest_PacketNMEA_CRC_ERR(const std::string& name, const std::string& msg)
+static void UnitTest_PacketNMEA_CRC_ERR(const std::string& name, const std::string& msg)
 {
 	UnitTest_PacketNMEA_ERR<packet::nmea::tPacketNMEA_Common_CRC, TContent>(name, msg);
 }
 
 template<class TContent>
-void UnitTest_PacketNMEA_CRC(const std::string& name, TContent content, const std::string& msg)
+static void UnitTest_PacketNMEA_CRC(const std::string& name, TContent content, const std::string& msg)
 {
 	auto Packet = packet::nmea::tPacketNMEA_Common_CRC(content.GetPayload());
 	std::vector<std::uint8_t> PacketVect = Packet.ToVector();
