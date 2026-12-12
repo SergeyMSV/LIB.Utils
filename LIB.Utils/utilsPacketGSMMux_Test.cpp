@@ -11,9 +11,9 @@ namespace utils
 
 void UnitTest_PacketGSMMux()
 {
-	std::cout << "\n""utils::packet::gsm::cinterion::mux\n";
+	std::cout << "\n""utils::packet::gsm::mux\n";
 
-	using namespace utils::packet::gsm::cinterion::mux;
+	using namespace utils::packet::gsm::mux;
 
 	//Test ToVector - TryParse
 	{

@@ -3,6 +3,7 @@
 // 2012-03-28 - 2019-05-11 - 2026-12-12
 // C++20
 // 
+// Based on wm01_mux_guide_v13.pdf
 // Supported modules: Cinterion BGS2R1, BGS2R2, EHS5R2
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 #pragma once
@@ -18,8 +19,6 @@ namespace utils
 namespace packet
 {
 namespace gsm
-{
-namespace cinterion // BGS2R1
 {
 namespace mux
 {
@@ -44,11 +43,11 @@ union tPacketFieldAddress
 
 enum class tPacketFieldControlFrameType : std::uint8_t
 {
-	SABM = 0x2F,	// Set Asynchronous Balanced Mode
-	UA = 0x63,		// Unnumbered Acknowledgement
-	DM = 0x0F,		// Disconnected Mode
-	DISC = 0x43,	// Disconnect
-	UIH = 0xEF,		// Unnumbered Information with Header check
+	SABM	= 0x2F, // Set Asynchronous Balanced Mode
+	UA		= 0x63, // Unnumbered Acknowledgement
+	DM		= 0x0F, // Disconnected Mode
+	DISC	= 0x43, // Disconnect
+	UIH		= 0xEF, // Unnumbered Information with Header check
 };
 
 union tPacketFieldControl // FrameType
@@ -72,11 +71,13 @@ union tPacketFieldControl // FrameType
 	}
 };
 
+// Cinterion: As the maximum frame size N1 is 98 bytes and cannot be changed the E/A bit is always 1. (Multiplexer Protocol versions 1 - 3)
+// Quectel multiplexer only supports one octet is transmitted. So EA is always set to 1; (GSM_MUX_AN_V1.00.pdf)
 union tPacketFieldLength // Also length type - Length can be either 7 or 15 bit
 {
 	struct
 	{
-		std::uint8_t EA     : 1; // Always = ? (2nd octet (not supported by Cinterion wireless modules))
+		std::uint8_t EA     : 1; // Extension bit: EA = 1 -> 1 octet, EA = 0 -> >2 octets length information
 		std::uint8_t Length : 7; // Length or part of length...
 	}Field;
 	std::uint8_t Value;
@@ -227,7 +228,6 @@ union tMuxMSC_Break // Modem Status Command
 	}
 };
 
-}
 }
 }
 }

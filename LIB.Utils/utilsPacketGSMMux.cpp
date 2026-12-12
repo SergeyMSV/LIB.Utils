@@ -8,8 +8,6 @@ namespace packet
 {
 namespace gsm
 {
-namespace cinterion // BGS2R1
-{
 namespace mux
 {
 
@@ -199,7 +197,6 @@ std::vector<std::uint8_t> tPacket::ToVector()
 	return Packet;
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////
-}
 }
 }
 }
