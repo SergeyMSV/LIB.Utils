@@ -34,7 +34,7 @@ union tPacketFieldAddress
 {
 	struct
 	{
-		std::uint8_t EA   : 1; // Extension bit, Always = 1
+		std::uint8_t EA   : 1; // Extension bit, always = 1
 		std::uint8_t CR   : 1; // Command/Response
 		std::uint8_t DLCI : 6; // Data Link Connector Identifier
 	}Field;
@@ -107,22 +107,22 @@ public:
 
 // The commands are sent as information in the multiplexer control channel frame.
 
+enum class tMuxControlChannelType : std::uint8_t
+{
+	CLD = 0x30, // Multiplexer Close Down
+	TST = 0x08, // Test Command
+	MSC = 0x38, // Modem Status Command
+};
+
 union tMuxControlChannel
 {
 	struct
 	{
-		std::uint8_t EA   : 1; // Always = 1
-		std::uint8_t CR   : 1; // Command/Response
-		std::uint8_t Type : 6;
+		std::uint8_t EA    : 1; // Always = 1
+		std::uint8_t CR    : 1; // Command/Response
+		std::uint8_t Type  : 6; // Coding of the command type.
 	}Field;
 	std::uint8_t Value;	
-};
-
-enum class tMuxControlChannelType : std::uint8_t
-{
-	CLD = 0x30,
-	TST = 0x08,
-	MSC = 0x38,
 };
 
 union tV24ControlSignals
@@ -190,21 +190,6 @@ union tMuxMSC_Break // Modem Status Command
 		tPacketFieldAddress DLCI;
 		tV24ControlSignals V24Signals;
 		std::uint8_t Break;
-
-		//tField()
-		//{
-		//	Command.Value = 0;
-		//	Command.Field.EA = 1;
-
-		//	Length.Value = 0;
-
-		//	DLCI.Value = 0;
-		//	DLCI.Field.EA = 1;
-		//	DLCI.Field.CR = 1;
-
-		//	V24Signals.Value = 0;
-		//}
-
 	}Field;
 	std::uint8_t Value[5];
 
