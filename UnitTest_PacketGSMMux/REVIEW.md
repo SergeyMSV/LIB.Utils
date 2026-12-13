@@ -271,3 +271,120 @@ static std::size_t GetSize(std::size_t payloadSize)
 ---
 
 *Отчёт сгенерирован на основе серии code review и итеративных исправлений в проекте UnitTest_PacketGSMMux.*
+
+---
+
+## 8. Отчёт — сессия 2026-12-14
+
+### 8.1 Исправление FCS — расчёт только по header
+
+**Проблема:** FCS считался по всем байтам между STX и ETX, включая payload.
+
+**Спецификация GSM 07.10 §5.3.1:** FCS = CRC08(Address + Control + Length [+ 2nd Length]) — **без payload**.
+
+**Исправлено:**
+
+```cpp
+// Было (ошибка):
+const std::uint8_t fcs = utils::crc::CRC08_GSM0710FCS(dst.begin() + 1, dst.end());
+
+// Стало (исправлено):
+const std::size_t headerSize = (payload.Value.GetPayloadSize() > 127) ? 4 : 3;
+const std::uint8_t fcs = utils::crc::CRC08_GSM0710FCS(dst.begin() + 1, dst.begin() + 1 + headerSize);
+```
+
+### 8.2 Исправление Length byte — формат (N<<1)|1
+
+**Проблема:** В тестах для пустого payload использовался `Length=0x00` вместо `0x01`.
+
+**Формат Length byte:** бит 0 = EA, биты 1-7 = Length.
+- `EA=1, Length=0` → `(0<<1)|1 = 0x01`
+- `EA=1, Length=2` → `(2<<1)|1 = 0x05`
+- `EA=1, Length=4` → `(4<<1)|1 = 0x09`
+
+**Исправлены тесты:**
+
+| Тест | Было (неверно) | Стало (верно) |
+|------|----------------|---------------|
+| UA | `F9 80 63 00 34 F9` | `F9 80 63 01 A5 F9` |
+| DM | `F9 80 0F 00 D5 F9` | `F9 80 0F 01 44 F9` |
+| DISC | `F9 C0 43 00 75 F9` | `F9 C0 43 01 E4 F9` |
+| UIH Te | `F9 C0 EF 02 8B 54 65 F9` | `F9 C0 EF 05 FE 54 65 F9` |
+| UIH ABC6 | `F9 C4 EF 04 AD 41 42 43 36 F9` | `F9 C4 EF 09 35 41 42 43 36 F9` |
+| UIH DLCI=1 | `F9 C1 EF 00 B8 F9` | `F9 C1 EF 01 29 F9` |
+
+### 8.3 Исправление позиции FCS в пакетах с payload
+
+**Проблема:** FCS стоял между Length и Payload вместо Payload и ETX.
+
+**Исправлены тесты:**
+
+```cpp
+// Было (неверно):
+{ 0xF9, 0xC0, 0xEF, 0x05, 0xFE, 0x54, 0x65, 0xF9 }  // FCS перед payload
+
+// Стало (верно):
+{ 0xF9, 0xC0, 0xEF, 0x05, 0x54, 0x65, 0xFE, 0xF9 }  // FCS после payload
+```
+
+### 8.4 Исправление 2-байтового length indicator
+
+**Проблема:** 2-й октет содержал `0x81` (с битом EA=1), но в спецификации GSM 07.10 §5.3.1 второй октет длины передаётся как есть (без флага EA).
+
+**Исправлено:**
+- `0x81` → `0x01` (просто старшие 7 бит длины 128)
+- `ToVector()`: убрано `\| 0x80` для 2-го октета
+- `operator[]`: убрано `\| 0x80` для 2-го октета
+
+### 8.5 Добавлен alias tPacketGSMMux
+
+```cpp
+template <class TPayload>
+using tFormatGSMMux = tFormat<TPayload, 32767>;  // Максимальный размер payload
+
+using tPacketGSMMux = utils::packet::tPacket<tFormatGSMMux, tPayloadCommon>;
+```
+
+Использован для теста с payload > 127 байт (`tPacketGSMMuxBGS2` имеет лимит 98 байт).
+
+### 8.6 GetHeaderSize() вынесен в public
+
+```cpp
+// Было:
+private:
+    std::size_t GetHeaderSize() const { ... }
+
+// Стало:
+public:
+    std::size_t GetHeaderSize() const { ... }
+```
+
+Использовано в `tFormat::Append()` для точного определения размера header при расчёте FCS.
+
+### 8.7 Удалён GetFCS()
+
+Метод `GetFCS()` был удалён — дублирует `CalcFSC()` в `utilsPacketGSMMux.cpp`.
+
+### 8.8 Исправлен конструктор tContentCommon
+
+```cpp
+// Было:
+if (dataSize != kHeaderSizeMin + payloadSize)
+
+// Стало:
+const std::size_t headerSize = kHeaderSizeMin + (payloadSize > 127 ? 1 : 0);
+if (dataSize != headerSize + payloadSize)
+```
+
+Теперь правильно учитывает 2-байтовый length для payload > 127.
+
+---
+
+**Итого за сессию:**
+- ✅ FCS рассчитывается только по header (Address + Control + Length)
+- ✅ Length byte правильно форматируется: `(Length<<1)|1`
+- ✅ FCS стоит между Payload и ETX
+- ✅ 2-байтовый length без флага EA во 2-м октете
+- ✅ Добавлен `tPacketGSMMux` alias
+- ✅ `GetHeaderSize()` public
+- ✅ Все тесты пересчитаны с правильными CRC
