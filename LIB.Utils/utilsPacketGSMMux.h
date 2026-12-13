@@ -88,9 +88,9 @@ protected:
 		if (length.Field.EA == 0)
 			++headerSize;
 		auto posPack = posSTX + 1;
-		const std::uint8_t calcFSC = utils::crc::CRC08_GSM0710FCS(posPack, posPack + headerSize);
-		const std::uint8_t rcvdFSC = *(posETX - 1);
-		if (calcFSC != rcvdFSC)
+		const std::uint8_t calcFCS = utils::crc::CRC08_GSM0710FCS(posPack, posPack + headerSize);
+		const std::uint8_t rcvdFCS = *(posETX - 1);
+		if (calcFCS != rcvdFCS)
 			return {};
 		return TPayload(posSTX + 1, posETX - 1);
 	}
@@ -120,12 +120,15 @@ protected:
 		dst.push_back(kContainerSTX);
 		dst.insert(dst.end(), content.begin(), content.end());
 
-		const std::uint8_t fcs = utils::crc::CRC08_GSM0710FCS(dst.begin() + 1, dst.end());
+		const std::uint8_t fcs = utils::crc::CRC08_GSM0710FCS(dst.begin() + 1, dst.begin() + 1 + payload.Value.GetHeaderSize());
 		dst.push_back(fcs);
 		dst.push_back(kContainerETX);
 	}
 };
 ///////////////////////////////////////////////////////////////////////////////////////////////////
+template <class TPayload>
+using tFormatGSMMux = tFormat<TPayload, 32767>;
+
 template <class TPayload>
 using tFormatGSMMuxBGS2 = tFormat<TPayload, 98>;
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -221,7 +224,8 @@ public:
 			std::size_t length2part = *cbegin++;
 			payloadSize |= length2part << 7; // [TBD] verify it - a unit-test shall be implemented
 		}
-		if (dataSize != kHeaderSizeMin + payloadSize)
+		const std::size_t headerSize = kHeaderSizeMin + (payloadSize > 127 ? 1 : 0);
+		if (dataSize != headerSize + payloadSize)
 			return;
 		Payload = std::vector<std::uint8_t>(cbegin, cend);
 	}
@@ -229,10 +233,17 @@ public:
 	bool empty() const { return size() == 0; }
 
 public:
+	std::size_t GetHeaderSize() const
+	{
+		return (Payload.size() > 127) ? 4 : 3; // 2-byte length if payload > 127
+	}
+
 	std::size_t size() const
 	{
 		return GetHeaderSize() + Payload.size();
 	}
+
+	std::size_t GetPayloadSize() const { return Payload.size(); }
 
 	std::uint8_t operator[] (const std::size_t index) const
 	{
@@ -257,7 +268,7 @@ public:
 			{
 				if (index == 2)
 					return static_cast<std::uint8_t>(Payload.size() & 0x7F); // EA=0
-				return static_cast<std::uint8_t>((Payload.size() >> 7) & 0x7F) | 0x80; // EA=1
+				return static_cast<std::uint8_t>(Payload.size() >> 7);
 			}
 		}
 
@@ -290,8 +301,8 @@ public:
 			// GSM 07.10 §5.3.1: 2-octet length indicator
 			// 1st octet: EA=0, bits 1-7 = lower 7 bits of length
 			result.push_back(static_cast<std::uint8_t>(payloadSize & 0x7F) | 0x00);
-			// 2nd octet: EA=1, bits 1-7 = upper 7 bits of length
-			result.push_back(static_cast<std::uint8_t>((payloadSize >> 7) & 0x7F) | 0x80);
+			// 2nd octet: 8 bits of length
+			result.push_back(static_cast<std::uint8_t>(payloadSize >> 7));
 		}
 		else
 		{
@@ -306,12 +317,6 @@ public:
 		result.insert(result.end(), Payload.begin(), Payload.end());
 
 		return result;
-	}
-
-private:
-	std::size_t GetHeaderSize() const
-	{
-		return (Payload.size() > 127) ? 4 : 3; // 2-byte length if payload > 127
 	}
 };
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -345,6 +350,7 @@ struct tPayloadCommon : public packet::tPayload<tContentCommon>
 	iterator end() const { return Value.end(); }
 };*/
 ///////////////////////////////////////////////////////////////////////////////////////////////////
+using tPacketGSMMux = utils::packet::tPacket<tFormatGSMMux, tPayloadCommon>;
 using tPacketGSMMuxBGS2 = utils::packet::tPacket<tFormatGSMMuxBGS2, tPayloadCommon>;
 //using tPacketGSMMuxBGS2 = utils::packet::tPacket<tFormatGSMMuxBGS2, tPayloadString>;
 ///using tPacketNMEA_Common_NoCRC = utils::packet::tPacket<tFormatNMEANoCRC, utils::packet::nmea::tPayloadCommon>;

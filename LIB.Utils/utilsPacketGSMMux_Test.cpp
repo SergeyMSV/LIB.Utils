@@ -43,63 +43,58 @@ void UnitTest_PacketGSMMux()
 	UnitTest_PacketParse<tPacketGSMMuxBGS2>("a packet without payload, rubbish 1", { 0xF9, 0xF9, 0xF9, 0x03, 0x73, 0x01, 0xD7, 0xF9, 0xF9, 0x03, 0xF9 }, { 0xF9, 0x03, 0x73, 0x01, 0xD7, 0xF9 });
 	UnitTest_PacketParse<tPacketGSMMuxBGS2>("a packet without payload, rubbish 2", { 0xF9, 0x03, 0xF9, 0x03, 0x73, 0x01, 0xD7, 0xF9 }, { 0xF9, 0x03, 0x73, 0x01, 0xD7, 0xF9 });
 	UnitTest_PacketParse<tPacketGSMMuxBGS2>("a packet without payload, rubbish 3", { 0xF9, 0xF9, 0xF9, 0x03, 0x73, 0x01, 0xD7, 0xF9 }, { 0xF9, 0x03, 0x73, 0x01, 0xD7, 0xF9 });
-	
 
-	// Control-plane frames (EA=1 in Address, DLCI=0 = control channel, CR=0 = response)
-	// UA = 0x63, Control=0x23 (PF=1, FrameType=UA), Length=0x00, FCS(0x00,0x23)=0xC5
-	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UA control-frame", { 0xF9, 0x00, 0x23, 0x00, 0xC5, 0xF9 });
+	// Control-plane frames: FCS = CRC08(Address + Control + Length) — БЕЗ payload
+	// Length byte: bit 0 = EA, bits 1-7 = Length. EA=1, Length=N → (N<<1)|1
+	// Length=0 → 0x01, Length=2 → 0x05, Length=4 → 0x09
+	// Address = EA(1) | CR(6) | DLCI(6) → EA=1,CR=0,DLCI=0 = 0x80; EA=1,CR=1,DLCI=0 = 0xC0; EA=1,CR=1,DLCI=4 = 0xC4
 
-	// DM = 0x0F, Control=0x0F (PF=1, FrameType=DM), Length=0x00, FCS(0x00,0x0F)=0xA4
-	UnitTest_PacketParse<tPacketGSMMuxBGS2>("DM control-frame", { 0xF9, 0x00, 0x0F, 0x00, 0xA4, 0xF9 });
+	// UA: Addr=0x80, Ctrl=0x63 (UA,PF=1), Len=0x01 (EA=1,Length=0), FCS(0x80,0x63,0x01)=0xA5
+	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UA control-frame", { 0xF9, 0x80, 0x63, 0x01, 0xA5, 0xF9 });
 
-	// DISC = 0x43, Control=0x43 (PF=1, FrameType=DISC), Length=0x00, FCS(0x00,0x43)=0x82
-	UnitTest_PacketParse<tPacketGSMMuxBGS2>("DISC control-frame", { 0xF9, 0x00, 0x43, 0x00, 0x82, 0xF9 });
+	// DM: Addr=0x80, Ctrl=0x0F (DM,PF=1), Len=0x01 (EA=1,Length=0), FCS(0x80,0x0F,0x01)=0x44
+	UnitTest_PacketParse<tPacketGSMMuxBGS2>("DM control-frame", { 0xF9, 0x80, 0x0F, 0x01, 0x44, 0xF9 });
 
-	// UIH DLCI=0 with payload (control command with data)
-	// Address=0x01 (EA=1, CR=1, DLCI=0), Control=0xEF (PF=1, UIH), Length=0x02
-	// FCS("Test") = CRC08("Test") = 0x97
-	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH control-channel with payload", { 0xF9, 0x01, 0xEF, 0x02, 0x97, 0xF9 });
+	// DISC: Addr=0xC0, Ctrl=0x43 (DISC,PF=1), Len=0x01 (EA=1,Length=0), FCS(0xC0,0x43,0x01)=0xE4
+	UnitTest_PacketParse<tPacketGSMMuxBGS2>("DISC control-frame", { 0xF9, 0xC0, 0x43, 0x01, 0xE4, 0xF9 });
 
-	// UIH DLCI=4 with payload "ABC6"
-	// Address=0x13 (EA=1, CR=1, DLCI=4), Control=0xEF, Length=0x04, FCS(0xEF,"ABC6")=0xCC
-	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH DLCI=4 payload ABC6", { 0xF9, 0x13, 0xEF, 0x04, 0xCC, 0xF9 });
+	// UIH DLCI=0 with payload "Te": Addr=0xC0, Ctrl=0xEF, Len=0x05 (EA=1,Length=2), FCS(0xC0,0xEF,0x05)=0xFE
+	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH control-channel with payload", { 0xF9, 0xC0, 0xEF, 0x05, 0x54, 0x65, 0xFE, 0xF9 });
 
-	// UIH DLCI=1 with empty payload
-	// Address=0x09 (EA=1, CR=1, DLCI=1), Control=0xEF, Length=0x00, FCS(0xEF)=0x99
-	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH DLCI=1 no payload", { 0xF9, 0x09, 0xEF, 0x00, 0x99, 0xF9 });
+	// UIH DLCI=4 payload "ABC6": Addr=0xC4, Ctrl=0xEF, Len=0x09 (EA=1,Length=4), FCS(0xC4,0xEF,0x09)=0x35
+	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH DLCI=4 payload ABC6", { 0xF9, 0xC4, 0xEF, 0x09, 0x41, 0x42, 0x43, 0x36, 0x35, 0xF9 });
+
+	// UIH DLCI=1 no payload: Addr=0xC1, Ctrl=0xEF, Len=0x01 (EA=1,Length=0), FCS(0xC1,0xEF,0x01)=0x29
+	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH DLCI=1 no payload", { 0xF9, 0xC1, 0xEF, 0x01, 0x29, 0xF9 });
 
 	// Multiple packets with rubbish between
-	// Packet1: F9 13 EF 04 CC F9, then rubbish: F9 03 F9, then Packet2: F9 03 73 01 D7 F9
+	// Packet: F9 C4 EF 09 35 41 42 43 36 F9, rubbish: F9 03 F9
 	UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH DLCI=4 with rubbish before",
-		{ 0xF9, 0x03, 0xF9, 0xF9, 0x13, 0xEF, 0x04, 0xCC, 0xF9 },
-		{ 0xF9, 0x13, 0xEF, 0x04, 0xCC, 0xF9 });
+		{ 0xF9, 0x03, 0xF9, 0xF9, 0xC4, 0xEF, 0x09, 0x41, 0x42, 0x43, 0x36, 0x35, 0xF9 },
+		{ 0xF9, 0xC4, 0xEF, 0x09, 0x41, 0x42, 0x43, 0x36, 0x35, 0xF9 });
 
 	// Packet with 2-byte length indicator (payload > 127)
 	{
 		// Build packet with 128-byte payload manually
 		std::vector<std::uint8_t> data;
 		data.push_back(0xF9); // STX
-		data.push_back(0x03); // Address: EA=1, CR=1, DLCI=4 (0x03 | 0x00 = 0x03, actually CR=1 → 0x03 | (1<<1) | (4) = 0x13)
-		// Let me build it properly:
-		// Address: EA=1, CR=1, DLCI=4 → 0b01_01_00011 = 0x13
-		data[1] = 0x13;
-		// Control: PF=1, UIH=0xEF → 0b1110_1111 = 0xEF
-		data.push_back(0xEF);
-		// Length 2-byte: EA=0 (length=128), length=128 = 0x00 | (1 << 7)
+		data.push_back(0xC4); // Address: EA=1, CR=1, DLCI=4
+		data.push_back(0xEF); // Control: PF=1, UIH
+		// Length 2-byte: 128 = 0x0080
 		// 1st octet: EA=0, lower 7 bits of 128 = 0 → 0x00
 		data.push_back(0x00);
 		// 2nd octet: EA=1, upper 7 bits of 128 = 1 → 0x81
-		data.push_back(0x81);
+		data.push_back(0x01);
 
 		// payload = 128 bytes: 0x00..0x7F
 		for (int i = 0; i < 128; ++i)
 			data.push_back(static_cast<std::uint8_t>(i));
 
-		// FCS over bytes 1..131 (Address + Control + Length1 + Length2 + payload)
-		data.push_back(utils::crc::CRC08_GSM0710FCS(data.begin() + 1, data.end()));
+		// FCS over bytes 1..4 (Address + Control + Length1 + Length2)
+		data.push_back(utils::crc::CRC08_GSM0710FCS(data.begin() + 1, data.begin() + 5));
 		data.push_back(0xF9); // ETX
 
-		UnitTest_PacketParse<tPacketGSMMuxBGS2>("UIH DLCI=4 payload 128 bytes", data);
+		UnitTest_PacketParse<tPacketGSMMux>("UIH DLCI=4 payload 128 bytes", data);
 	}
 
 	using namespace utils::packet::gsm::mux;
