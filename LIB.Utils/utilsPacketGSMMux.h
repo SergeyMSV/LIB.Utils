@@ -139,6 +139,7 @@ enum class tFrameType : std::uint8_t
 	DM		= 0x0F, // Disconnected Mode
 	DISC	= 0x43, // Disconnect
 	UIH		= 0xEF, // Unnumbered Information with Header check
+	//UI		= 0x03, // Unnumbered Information (not supported)
 };
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 struct tContentCommon
